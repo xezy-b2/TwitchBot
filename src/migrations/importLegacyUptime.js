@@ -28,6 +28,13 @@ async function importLegacyUptime(channel) {
   const done = await Migration.findOne({ name: MIGRATION_NAME });
   if (done) {
     console.log(`[Migration] Temps regardé déjà importé le ${done.createdAt ? new Date(done.createdAt).toLocaleString('fr-FR') : '?'} : rien à faire.`);
+    console.log('[Migration] Détails enregistrés :', JSON.stringify(done.details || {}));
+    const entries = require(path.join('..', '..', 'data', 'legacy-uptime-global.json'));
+    for (const e of entries.slice(0, 3)) {
+      const st = await UserStats.findOne({ channel: channel.toLowerCase(), username: e.username.toLowerCase() }).lean();
+      console.log(`[Migration] Contrôle ${e.username} : ancien=${e.minutes} min, en base=${st ? st.allTimeMinutes : 'absent'} min`);
+    }
+    console.log(`[Migration] Viewers en base pour "${channel.toLowerCase()}" : ${await UserStats.countDocuments({ channel: channel.toLowerCase() })}`);
     return;
   }
 
