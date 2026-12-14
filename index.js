@@ -17,6 +17,7 @@ const statsManager = require('./src/points/statsManager');
 const streamSessionManager = require('./src/points/streamSessionManager');
 const StreamSession = require('./src/models/StreamSession');
 const { connectStreamlabs } = require('./src/streamlabs/streamlabsClient');
+const { importLegacyUptime } = require('./src/migrations/importLegacyUptime');
 const Settings = require('./src/models/Settings');
 const LastEventState = require('./src/models/LastEventState');
 const TwitchToken = require('./src/models/TwitchToken');
@@ -26,6 +27,7 @@ const PORT = process.env.PORT || 3000;
 
 async function main() {
   await connectDB();
+  await importLegacyUptime(CHANNEL).catch((err) => console.error('[Migration] Échec de l\'import du temps regardé :', err));
   // Migration : l'onglet « Monnaie » des stats n'existe plus
   await Settings.updateMany({ 'statsOverlay.defaultMetric': 'currency' }, { $set: { 'statsOverlay.defaultMetric': 'uptime' } });
 
