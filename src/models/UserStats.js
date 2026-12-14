@@ -16,6 +16,8 @@ const userStatsSchema = new mongoose.Schema({
   allTimeMinutes: { type: Number, default: 0 },
   allTimeMessages: { type: Number, default: 0 },
 
+  legacyImported: { type: Boolean, default: false },
+
   isSubscriber: { type: Boolean, default: false },
   lastMessageAt: { type: Date, default: null },
 
