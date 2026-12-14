@@ -24,11 +24,16 @@ function buildOps(channel, entries) {
 }
 
 async function importLegacyUptime(channel) {
-  if (await Migration.findOne({ name: MIGRATION_NAME })) return;
+  console.log('[Migration] Vérification de l\'import du temps regardé…');
+  const done = await Migration.findOne({ name: MIGRATION_NAME });
+  if (done) {
+    console.log(`[Migration] Temps regardé déjà importé le ${done.createdAt ? new Date(done.createdAt).toLocaleString('fr-FR') : '?'} : rien à faire.`);
+    return;
+  }
 
   const entries = require(path.join('..', '..', 'data', 'legacy-uptime-global.json'));
   const ops = buildOps(channel, entries);
-  if (!ops.length) return;
+  if (!ops.length) { console.log('[Migration] Aucune donnée à importer.'); return; }
 
   const res = await UserStats.bulkWrite(ops, { ordered: false });
   const totalMinutes = entries.reduce((sum, e) => sum + e.minutes, 0);
