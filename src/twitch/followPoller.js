@@ -44,6 +44,10 @@ async function startFollowPolling(channel, broadcasterId, onNewFollow) {
       if (!result) return; // pas de token Twitch connecté
       const { followers, total } = result;
 
+      // Relit l'état en base : le compteur "pendant ce live" peut avoir été remis à zéro entre-temps
+      // (démarrage du live). Sans ça, la copie en mémoire réécrirait l'ancienne valeur.
+      state = (await FollowState.findOne({ channel })) || state;
+
       const lastKnown = state.lastFollowedAt ? state.lastFollowedAt.getTime() : 0;
       // La liste est triée du plus récent au plus ancien : on prend les nouveaux
       const newOnes = followers.filter((f) => new Date(f.followed_at).getTime() > lastKnown);
